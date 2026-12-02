@@ -1,4 +1,3 @@
-@'
 # Python
 __pycache__/
 *.py[cod]
@@ -16,6 +15,10 @@ env/
 *.sqlite
 *.sqlite3
 
+# Node.js dan Next.js
+node_modules/
+.next/
+out/
+
 # Log
 *.log
-'@ | Set-Content .gitignore

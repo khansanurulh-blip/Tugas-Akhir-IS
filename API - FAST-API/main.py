@@ -25,17 +25,26 @@ Base.metadata.create_all(bind=engine)
 # =========================
 # CORS
 # =========================
+load_dotenv()
+
+FRONTEND_URL = os.getenv("FRONTEND_URL")
+
+allowed_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+if FRONTEND_URL:
+    allowed_origins.append(FRONTEND_URL.rstrip("/"))
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 
 # =========================
@@ -48,7 +57,10 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY belum ditemukan di file .env")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
 
+if not ADMIN_PASSWORD:
+    raise RuntimeError("ADMIN_PASSWORD belum ditemukan di file .env")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
@@ -92,7 +104,7 @@ class LoginRequest(BaseModel):
 users_db = {
     "admin": {
         "username": "admin",
-        "hashed_password": pwd_context.hash("admin123"),
+        "hashed_password": pwd_context.hash(ADMIN_PASSWORD),
         "role": "admin",
     }
 }

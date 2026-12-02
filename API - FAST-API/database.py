@@ -1,12 +1,34 @@
+
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-# DATABASE SQLITE
-DATABASE_URL = "sqlite:///./stockify.db"
+# Mengambil alamat database dari environment
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./stockify.db")
+
+# Penyesuaian koneksi PostgreSQL menggunakan psycopg 3
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://",
+        "postgresql+psycopg://",
+        1
+    )
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1
+    )
+
+# Pengaturan koneksi database
+connect_args = {}
+
+if DATABASE_URL.startswith("sqlite"):
+    connect_args = {"check_same_thread": False}
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False}
+    connect_args=connect_args
 )
 
 SessionLocal = sessionmaker(
@@ -18,7 +40,7 @@ SessionLocal = sessionmaker(
 Base = declarative_base()
 
 
-# MENGAMBIL KONEKSI DATABASE
+# Mengambil koneksi database
 def get_db():
     db = SessionLocal()
     try:
